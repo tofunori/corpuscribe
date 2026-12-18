@@ -8,7 +8,7 @@ const index = process.argv.indexOf("--database");
 const path = index >= 0 ? process.argv[index + 1] : process.env.CORPUSCRIBE_QC_DB;
 if (!path) throw new Error("Pass --database /absolute/path/to/quebecois-pilot.sqlite or set CORPUSCRIBE_QC_DB.");
 const corpus = new QuebecoisCorpus(path);
-const server = new McpServer({ name: "corpuscribe-fr-qc", version: "0.1.0" }, {
+const server = new McpServer({ name: "corpuscribe-fr-qc", version: "0.2.1" }, {
   instructions: "French scientific-corpus retrieval pilot. Keep source text exact. Legacy sentences have JSONL-line provenance, without verified PDF pages. Candidate PDF blocks are unreviewed and excluded from reference counts. Frequencies do not validate meaning. Any available Jev pilot labels are estimates with source provenance; they do not certify prose, scientific truth or calibrated confidence. French writing diagnostics are unavailable. Never apply the English Corpuscribe style profile to these results.",
 });
 const result = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value) }] });

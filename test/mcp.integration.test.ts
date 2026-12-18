@@ -34,7 +34,7 @@ it("runs normalized search, section references, and frozen revision checks throu
   };
   try {
     await client.connect(transport);
-    expect(client.getServerVersion()?.version).toBe("0.2.0");
+    expect(client.getServerVersion()?.version).toBe("0.2.1");
     const search = await call("corpus_search", { query: "imply" });
     expect(search.matchMode).toBe("whole_phrase");
     expect(search.examples).toHaveLength(1);

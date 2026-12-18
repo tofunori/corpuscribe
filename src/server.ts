@@ -61,7 +61,7 @@ const writing = new WritingAssistant(corpus, Date.now, 30 * 60 * 1000, 32, style
   new Corrections(runtime?.corrections ? loadCorrections(runtime.corrections) : []), nature, preferences);
 const pythonPath = process.env.CORPUSCRIBE_PYTHON ?? runtime?.python;
 const linguistics = pythonPath ? new LinguisticWorker(pythonPath) : null;
-const server = new McpServer({ name: "corpuscribe", version: "0.2.0" }, { instructions: HOST_INSTRUCTIONS + " " + EDIT_POLICY });
+const server = new McpServer({ name: "corpuscribe", version: "0.2.1" }, { instructions: HOST_INSTRUCTIONS + " " + EDIT_POLICY });
 const matchMode = z.enum(["whole_phrase", "substring", "raw_substring"]).default("whole_phrase");
 const sectionName = z.enum(["abstract", "introduction", "intro", "methods", "results", "discussion", "conclusion", "results_discussion", "unknown"]);
 registerWritingPrompt(server);

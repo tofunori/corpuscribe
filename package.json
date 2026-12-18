@@ -1,6 +1,6 @@
 {
   "name": "corpuscribe",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Corpus-grounded scientific writing tools over MCP",
   "type": "module",
   "bin": {
@@ -10,11 +10,12 @@
     "corpuscribe-build-style": "dist/build-style.js",
     "corpuscribe-audit-blocks": "dist/audit-source-blocks.js"
   },
-  "files": ["dist", "python", "docs", "README.md", "LICENSE"],
+  "files": ["dist", "examples", "python", "docs", "README.md", "LICENSE"],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",
     "dev": "tsx src/server.ts",
+    "demo": "npm run build && node examples/demo.mjs",
     "start": "node dist/server.js",
     "test": "vitest run"
   },
@@ -25,15 +26,15 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "better-sqlite3": "^13.0.3",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.2",
     "tsx": "^4.23.13",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.1"
+    "vitest": "^5.1.2"
   }
 }
