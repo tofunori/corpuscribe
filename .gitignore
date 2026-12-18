@@ -15,3 +15,20 @@ data/
 *.pdf
 *.jsonl
 *.tgz
+
+# Local Python and editorial work files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.docx
+*.tex
+*.bib
+*.pem
+*.key
+*.sqlite3
+*.db-wal
+*.db-shm
+/answers/
+/plan.json
+/cases.json

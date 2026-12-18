@@ -1,12 +1,16 @@
 {
   "name": "corpuscribe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Corpus-grounded scientific writing tools over MCP",
   "type": "module",
   "bin": {
-    "corpuscribe-mcp": "dist/server.js"
+    "corpuscribe-mcp": "dist/server.js",
+    "corpuscribe-qc-mcp": "dist/quebecois-server.js",
+    "corpuscribe-calibrate-blocks": "dist/calibrate-blocks.js",
+    "corpuscribe-build-style": "dist/build-style.js",
+    "corpuscribe-audit-blocks": "dist/audit-source-blocks.js"
   },
-  "files": ["dist", "README.md", "LICENSE"],
+  "files": ["dist", "python", "docs", "README.md", "LICENSE"],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",

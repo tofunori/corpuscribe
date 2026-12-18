@@ -33,7 +33,24 @@ Corpuscribe brings those questions into your AI writing workflow. Its local MCP 
 | :--- | :--- | :--- |
 | Compare formulations across articles. | Filter examples using existing Jev classifications. | Return article identifiers, pages and source identifiers. |
 
-**Early release · v0.1.** Three read-only tools are available today. PDF ingestion, paragraph revision and automatic classification are outside this server's current scope.
+**Early release · v0.2.** Local writing tools are available, including the unified `writing_assist` prepare/check workflow and the experimental legacy diagnostic. The host assistant writes the revision; the server retrieves examples and checks protected changes. PDF ingestion and automatic classification are outside this server's current scope. The user-facing tool is Corpus; technical `corpuscribe` identifiers remain compatible.
+
+For an optional review of draft transitions, paragraph progression and logical connectors, see [semantic_flow](docs/decision-flow.md#semantic-review-of-a-new-draft). Preview is local. Explicit online review sends the supplied section to Google Gemini Decision 2.
+
+### Unified scientific revision
+
+Use `writing_assist` to prepare the original paragraph, rewrite with the host assistant,
+then check the full candidate against the returned snapshot. The default `thesis-natural`
+profile integrates registre-naturel editorial rules without importing incompatible old
+statistics. Scientific meaning and explicit user instructions take priority over style.
+
+The workflow preserves source spans, percentages and citations, applies active Jev
+filters, retrieves article-diverse examples, and retains one reference throughout a
+revision. No hidden model calls, manuscript edits or automatic scientific approval.
+Optional local spaCy analysis uses `CORPUSCRIBE_PYTHON`; it is not required for lexical
+diagnostics. See the [workflow and host adapter](docs/unified-writing.md) and the
+[implementation ledger](docs/implementation-progress.md) for precise limits and work
+still required for section-calibrated profiles.
 
 ## From literature to a revision
 
@@ -81,6 +98,8 @@ node dist/server.js --database "$PWD/data/demo.sqlite"
 
 The server uses **stdio**: it waits for an MCP client rather than opening a webpage or an interactive terminal prompt.
 
+Reconnect your MCP client after updating the server. Version 0.2 uses a read-only normalized-text cache, refreshed after external database commits; no index rebuild is required. Searches default to whole phrases, not substrings. `corpus_search` now returns an envelope containing `examples`, matching semantics and coverage rather than a bare array. See the [database contract](docs/database.md).
+
 ### Connect your assistant
 
 Add this entry to a client that accepts an `mcpServers` configuration, replacing the two paths with absolute paths on your machine:
@@ -102,13 +121,32 @@ Add this entry to a client that accepts an `mcpServers` configuration, replacing
 
 You can alternatively supply the database path through `CORPUSCRIBE_DB`. The server does not automatically load `.env` files. Client configuration formats vary; the JSON above is a configuration example, not an automatic installer.
 
-## Three tools, one corpus
+## Four tools, one corpus
 
 | Tool | What it returns | Example input |
 | :--- | :--- | :--- |
 | `corpus_status` | Eligible sentence, article and source counts; stored Jev coverage. | `{}` |
-| `corpus_search` | Up to 50 matching sentences with provenance and optional label filters. | `{"query":"may underestimate","limit":5}` |
-| `terminology_compare` | Matching sentence counts, distinct article/source counts and up to three examples per term. | `{"terms":["upper bound","maximum estimate"]}` |
+| `corpus_search` | Three examples by default, up to 50, with provenance and optional label filters. | `{"query":"may underestimate","limit":3}` |
+| `terminology_compare` | Compare 2–12 candidates in one call, with counts and sourced examples. | `{"terms":["upper bound","maximum estimate"]}` |
+| `writing_diagnose` | Experimental article-balanced length reference, repeated openings and optional revision checks. | `{"text":"Your English paragraph.","original":"Optional original version."}` |
+
+### Scientific paragraph diagnostics (experimental)
+
+`writing_diagnose` compares sentence lengths with the prepared corpus. Each article has equal weight; exact whitespace-normalized duplicate sentences within an article are counted once. The reference excludes ambiguous line-break hyphens, sentences without accepted terminal punctuation, and lengths outside 5–100 tokens. These filters reduce extraction noise but do not certify clean prose. Returned coverage and quantiles describe this retained subset, not every sentence in the database.
+
+Optional `referenceArticles` selects exact article identifiers. Optional `rhetoricalFilters` selects existing Jev annotations under `jev_sync_metadata.active_schema_hash`; filtered requests require that explicit schema. No annotation or paid model call is made. The tool records a reference fingerprint and analyzer version so comparisons can be traced. This is not a saved historical snapshot.
+
+Percentiles and length alerts require at least 20 articles and 500 retained sentences. This operational guard is provisional, not a statistically validated threshold. Small reference sets still return descriptive quantiles and coverage. Sections are pooled; the tool does not infer Methods or Discussion.
+
+For a revision, pass `original` alongside the revised `text`. The tool flags changed inventories of numbers, recognized citations and selected uncertainty words. These are review prompts: unchanged inventories do not guarantee unchanged meaning, attribution, units or uncertainty scope. Markdown bracket groups are treated conservatively as possible citations. Numbers in intervals are recognized across common dash forms; mathematical notation still requires review.
+
+Rhythm variation is descriptive only and requires five supplied sentences; there is no calibrated paragraph baseline. Three identical consecutive two-token openings are flagged for inspection. The sourced examples illustrate length, not semantic similarity. Use `corpus_search` or `terminology_compare` to find wording appropriate to the intended meaning. No human/AI score, automatic shortening or automatic substitutions are provided.
+
+Example request: “Diagnose this paragraph against my corpus, inspect any changed uncertainty markers, then find sourced wording examples for the transitions that need improvement.” Reconnect the MCP client after rebuilding to discover the new tool.
+
+For alternative wording, submit the original and candidate formulations together using `terminology_compare`, rather than searching each separately. `rhetoricalFilters` apply to both counts and examples; `exampleLimit` (0–5, default 3) controls response size. Both search and comparison default to compact examples (article, page, source identifier and text); pass `compact: false` for full fields. The tool retrieves evidence for assistant-supplied candidates; it does not generate replacements or prove that they mean the same thing. `corpus_status` is optional and need not precede a search.
+
+Responses contain JSON in `content[0].text`; the redundant `structuredContent.result` copy is no longer emitted. Programmatic clients should parse the text JSON. `compact: false` restores full example fields, not the duplicate envelope.
 
 ### Find cautious language
 
@@ -142,11 +180,11 @@ In a writing session, try: **“Find examples of ‘may underestimate’, show t
 
 ## Read the counts correctly
 
-- Search is **case-insensitive substring matching**, not semantic retrieval or whole-word matching. PDF line breaks can affect phrase matches.
+- Search defaults to **normalized whole-phrase matching**, including PDF line breaks. Substring modes are explicit; none is semantic retrieval.
 - `occurrences` currently counts **matching sentences**, not individual repetitions of a term.
 - Article counts help distinguish broad usage from repeated wording in one source. Source duplication depends on the upstream database.
 - A common expression is evidence of usage, not proof of scientific correctness or a universal style rule.
-- Jev labels are optional, probabilistic and dependent on upstream coverage. This version does not select a classifier schema: use an index containing one intended schema to avoid mixing label versions.
+- Jev labels are optional and probabilistic. Versioned tables use the active schema only; result coverage distinguishes annotated and probability-filtered populations. Labels do not validate scientific claims.
 
 See the [database contract](docs/database.md) for required columns and coverage definitions.
 
